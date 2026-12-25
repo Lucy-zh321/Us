@@ -35,13 +35,32 @@
 
     <p>Access key required.</p>
 
-    <input type="password" placeholder="Enter access key">
+  <input type="password" id="password" placeholder="Enter access key">
 
-    <button>CONNECT</button>
+    <button id="connect">CONNECT</button>
 
     <!-- 
     ARCHIVE ACCESS KEY: mossy123
     -->
 
 </body>
+<script>
+
+document.getElementById("connect").addEventListener("click", function() {
+
+    const password = document.getElementById("password").value;
+
+    if (password === "mossy123") {
+
+        window.location.href = "memories.html";
+
+    } else {
+
+        alert("ACCESS DENIED. SIGNAL NOT RECOGNISED.");
+
+    }
+
+});
+
+</script>
 </html>
