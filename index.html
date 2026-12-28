@@ -1,68 +1,612 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Connection Lost</title>
-    <style>
-        body {
-            background: #101827;
-            color: #dce6f5;
-            font-family: monospace;
-            text-align: center;
-            padding-top: 15vh;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal Recovery 001</title>
 
-        h1 {
-            letter-spacing: 4px;
-        }
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800&display=swap');
 
-        input, button {
-            padding: 12px;
-            margin: 10px;
-            background: #202d40;
-            color: white;
-            border: 1px solid #65758b;
-        }
-    </style>
+:root {
+    --lavender: #c9b8ed;
+    --pink: #f2c9dc;
+    --blue: #bfdcf1;
+    --cream: #fffaf5;
+    --ink: #57536e;
+    --muted: #9891ae;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 10% 15%, #f6d9e9 0, transparent 35%),
+        radial-gradient(circle at 90% 85%, #d9d0f6 0, transparent 35%),
+        linear-gradient(135deg, #fff7f4, #f1edff, #e9f5ff);
+    padding: 30px 16px;
+}
+
+.container {
+    max-width: 680px;
+    margin: 30px auto;
+    background: rgba(255,255,255,0.72);
+    border: 1px solid white;
+    border-radius: 25px;
+    padding: 35px;
+    box-shadow: 0 15px 50px #9e8bbd25;
+    backdrop-filter: blur(12px);
+}
+
+.topline {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+h1 {
+    text-align: center;
+    font-size: clamp(27px, 6vw, 39px);
+    letter-spacing: 3px;
+    margin: 30px 0 8px;
+    color: #8575b5;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.stars {
+    text-align: center;
+    font-size: 30px;
+    letter-spacing: 12px;
+    margin: 20px 0;
+    color: #c3a8df;
+}
+
+.divider {
+    height: 1px;
+    background: #e9e1f0;
+    margin: 25px 0;
+}
+
+.panel {
+    background: #faf7ff;
+    border: 1px solid #e8def7;
+    border-radius: 17px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+h2 {
+    font-size: 17px;
+    color: #8d7ab9;
+    letter-spacing: 1px;
+}
+
+p {
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.small {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+button {
+    border: none;
+    border-radius: 30px;
+    padding: 13px 23px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    color: white;
+    background: linear-gradient(100deg, #bda9e6, #e5b6d0);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+}
+
+.mainbutton {
+    display: block;
+    margin: 25px auto 5px;
+    min-width: 190px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ded3ed;
+    border-radius: 12px;
+    background: white;
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    outline: none;
+    margin: 10px 0;
+}
+
+input:focus {
+    border-color: #bba6e4;
+    box-shadow: 0 0 0 3px #c9b8ed35;
+}
+
+.progress {
+    background: #eee7f7;
+    height: 8px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #b9a7e7, #edbfd9);
+    transition: 0.5s;
+}
+
+.game {
+    display: none;
+}
+
+.starchoice {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.star {
+    width: 62px;
+    height: 62px;
+    padding: 0;
+    border-radius: 50%;
+    background: #e9e2f8;
+    color: #927bbd;
+    font-size: 25px;
+    border: 2px solid #d9ccef;
+}
+
+.star.lit {
+    background: #f5d8e8;
+    border-color: #e7b5d0;
+    box-shadow: 0 0 20px #e7b5d088;
+}
+
+.message {
+    min-height: 25px;
+    color: #a17eae;
+    text-align: center;
+    font-size: 13px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.center {
+    text-align: center;
+}
+
+footer {
+    text-align: center;
+    color: #a59bb7;
+    font-size: 11px;
+    margin-top: 25px;
+    letter-spacing: 1px;
+}
+
+@media(max-width:500px) {
+    .container { padding: 22px; }
+}
+</style>
 </head>
+
 <body>
-    <!-- 
-    ARCHIVE ACCESS KEY (????????? oops): ofqhr123
-    -->
-    <h1>CONNECTION LOST</h1>
 
-    <p>Two locations detected.</p>
-    <p>Attempting to establish connection...</p>
+<div class="container">
 
-    <p>Access key required.</p>
+    <div class="topline">
+        <span>✧ TRANSMISSION 001</span>
+        <span id="status">OFFLINE</span>
+    </div>
 
-  <input type="password" id="password" placeholder="Enter access key">
+    <h1>SIGNAL RECOVERY</h1>
+    <div class="subtitle">somewhere between two places ✧</div>
 
-    <button id="connect">CONNECT</button>
+    <div class="stars">⋆ ˚｡⋆୨୧˚</div>
 
-    <!-- 
-    120
-    -->
+    <div class="progress">
+        <div class="bar" id="progress"></div>
+    </div>
 
-</body>
+    <p class="small center" id="progressText">
+        RECOVERED FRAGMENTS: 0 / 3
+    </p>
+
+    <!-- WELCOME SCREEN -->
+
+    <section id="welcome">
+        <div class="panel">
+            <h2>✧ INCOMING TRANSMISSION</h2>
+
+            <p>
+                A connection has been detected between
+                two distant locations.
+            </p>
+
+            <p>
+                Unfortunately, the signal appears to
+                have fragmented during transmission.
+            </p>
+
+            <p>
+                Three fragments must be recovered before
+                the connection can be restored.
+            </p>
+
+            <p class="small">
+                SIGNAL STRENGTH: 12%<br>
+                CONNECTION: UNSTABLE<br>
+                DESTINATION: UNKNOWN
+            </p>
+        </div>
+
+        <button class="mainbutton" onclick="startGame()">
+            BEGIN RECOVERY ✧
+        </button>
+    </section>
+
+    <!-- GAME 1 -->
+
+    <section id="game1" class="game">
+
+        <div class="panel">
+            <p class="small">CHALLENGE 01 / CALIBRATION</p>
+
+            <h2>FOLLOW THE SIGNAL</h2>
+
+            <p>
+                The signal is scattered across four stars.
+                Watch carefully as they light up.
+            </p>
+
+            <p class="small center" id="starInstruction">
+                MEMORISE THE SEQUENCE
+            </p>
+
+            <div class="starchoice">
+                <button class="star" id="s0" onclick="pickStar(0)">✧</button>
+                <button class="star" id="s1" onclick="pickStar(1)">✧</button>
+                <button class="star" id="s2" onclick="pickStar(2)">✧</button>
+                <button class="star" id="s3" onclick="pickStar(3)">✧</button>
+            </div>
+
+            <div class="message" id="starMessage">
+                Press START to receive the signal.
+            </div>
+
+            <button class="mainbutton" id="starStart" onclick="showSequence()">
+                START SIGNAL
+            </button>
+        </div>
+
+    </section>
+
+    <!-- GAME 2 -->
+
+    <section id="game2" class="game">
+
+        <div class="panel">
+            <p class="small">CHALLENGE 02 / TRANSMISSION</p>
+
+            <h2>A MESSAGE FROM AFAR</h2>
+
+            <p>
+                An encrypted message has been recovered.
+                The letters have each moved three places
+                forward in the alphabet.
+            </p>
+
+            <div class="center">
+                <div class="stars">KHOOR</div>
+                <p class="small">ENCRYPTED MESSAGE</p>
+            </div>
+
+            <input id="cipherAnswer"
+                   placeholder="Enter decoded message..."
+                   autocomplete="off">
+
+            <button class="mainbutton" onclick="checkCipher()">
+                DECRYPT MESSAGE
+            </button>
+
+            <div class="message" id="cipherMessage"></div>
+        </div>
+
+    </section>
+
+    <!-- GAME 3 -->
+
+    <section id="game3" class="game">
+
+        <div class="panel">
+            <p class="small">CHALLENGE 03 / SIGNAL TRACE</p>
+
+            <h2>THE FINAL FRAGMENT</h2>
+
+            <p>
+                The last fragment is almost within reach.
+                But the coordinates have been lost.
+            </p>
+
+            <p>
+                Two people. Two locations.
+                One connection.
+            </p>
+
+            <p>
+                The distance can be measured in kilometres,
+                but what connects two people isn't quite
+                so easy to measure.
+            </p>
+
+            <p class="small">
+                HINT: Look carefully at what you've recovered.
+            </p>
+
+            <input id="traceAnswer"
+                   placeholder="What connects the two points?"
+                   autocomplete="off">
+
+            <button class="mainbutton" onclick="checkTrace()">
+                TRACE SIGNAL
+            </button>
+
+            <div class="message" id="traceMessage"></div>
+        </div>
+
+    </section>
+
+    <!-- PASSWORD SCREEN -->
+
+    <section id="passwordScreen" class="game">
+
+        <div class="panel center">
+            <div class="stars">♡ ✧ ♡</div>
+
+            <h2>CONNECTION RESTORED</h2>
+
+            <p>
+                All three fragments have been recovered.
+            </p>
+
+            <p>
+                One final barrier remains.
+            </p>
+
+            <p class="small">
+                IDENTITY VERIFICATION REQUIRED
+            </p>
+
+            <input type="password"
+                   id="password"
+                   placeholder="Enter access key..."
+                   autocomplete="off">
+
+            <button class="mainbutton" onclick="checkPassword()">
+                CONNECT ♡
+            </button>
+
+            <div class="message" id="passwordMessage"></div>
+        </div>
+
+    </section>
+
+    <footer>
+        MADE OF STARDUST & DISTANCE ✧
+    </footer>
+
+</div>
+
 <script>
 
-document.getElementById("connect").addEventListener("click", function() {
+// HIDDEN CLUE:
+// The access key is the nickname you call him,
+// followed by the numbers 123.
 
-    const password = document.getElementById("password").value;
+let completed = 0;
+let sequence = [2, 0, 3];
+let currentStep = 0;
+let canPlay = false;
+
+function updateProgress() {
+    document.getElementById("progress").style.width =
+        (completed / 3 * 100) + "%";
+
+    document.getElementById("progressText").innerText =
+        "RECOVERED FRAGMENTS: " + completed + " / 3";
+}
+
+function showScreen(id) {
+    document.querySelectorAll(".game").forEach(section => {
+        section.style.display = "none";
+    });
+
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById(id).style.display = "block";
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function startGame() {
+    document.getElementById("status").innerText = "ONLINE";
+    showScreen("game1");
+}
+
+// CHALLENGE 1: STAR SEQUENCE
+
+function flashStar(number) {
+    let star = document.getElementById("s" + number);
+    star.classList.add("lit");
+
+    setTimeout(() => {
+        star.classList.remove("lit");
+    }, 500);
+}
+
+function showSequence() {
+    if (canPlay) return;
+
+    canPlay = false;
+    currentStep = 0;
+
+    document.getElementById("starStart").disabled = true;
+    document.getElementById("starMessage").innerText =
+        "Watch the stars carefully...";
+
+    let i = 0;
+
+    function nextFlash() {
+        if (i >= sequence.length) {
+            document.getElementById("starMessage").innerText =
+                "Now repeat the sequence!";
+            canPlay = true;
+            return;
+        }
+
+        flashStar(sequence[i]);
+        i++;
+
+        setTimeout(nextFlash, 850);
+    }
+
+    setTimeout(nextFlash, 600);
+}
+
+function pickStar(number) {
+    if (!canPlay) return;
+
+    flashStar(number);
+
+    if (number === sequence[currentStep]) {
+        currentStep++;
+
+        if (currentStep === sequence.length) {
+            canPlay = false;
+            completed++;
+            updateProgress();
+
+            document.getElementById("starMessage").innerText =
+                "Fragment recovered: MOSSY ✧";
+
+            document.getElementById("starStart").innerText =
+                "CONTINUE";
+
+            document.getElementById("starStart").disabled = false;
+            document.getElementById("starStart").onclick =
+                () => showScreen("game2");
+        }
+
+    } else {
+        canPlay = false;
+        currentStep = 0;
+
+        document.getElementById("starMessage").innerText =
+            "Signal interrupted. Try again.";
+
+        document.getElementById("starStart").disabled = false;
+    }
+}
+
+// CHALLENGE 2: CAESAR CIPHER
+
+function checkCipher() {
+    let answer = document.getElementById("cipherAnswer")
+        .value.trim().toUpperCase();
+
+    if (answer === "HELLO") {
+        completed++;
+        updateProgress();
+
+        document.getElementById("cipherMessage").innerText =
+            "Decoded! A message has reached you. ✧";
+
+        setTimeout(() => showScreen("game3"), 1200);
+
+    } else {
+        document.getElementById("cipherMessage").innerText =
+            "The transmission is still scrambled. Try again.";
+    }
+}
+
+// CHALLENGE 3: FINAL TRACE
+
+function checkTrace() {
+    let answer = document.getElementById("traceAnswer")
+        .value.trim().toLowerCase();
+
+    if (answer === "love") {
+        completed++;
+        updateProgress();
+
+        document.getElementById("traceMessage").innerText =
+            "Final fragment recovered. Connection restored. ♡";
+
+        setTimeout(() => showScreen("passwordScreen"), 1500);
+
+    } else {
+        document.getElementById("traceMessage").innerText =
+            "The connection is still incomplete. Think again.";
+    }
+}
+
+// FINAL PASSWORD
+
+function checkPassword() {
+    let password = document.getElementById("password").value;
 
     if (password === "mossy123") {
 
-        window.location.href = "memories.html";
+        document.getElementById("passwordMessage").innerText =
+            "IDENTITY VERIFIED. WELCOME. ♡";
+
+        document.getElementById("status").innerText = "CONNECTED";
+
+        setTimeout(() => {
+            window.location.href = "memories.html";
+        }, 1200);
 
     } else {
-
-        alert("ACCESS DENIED. SIGNAL NOT RECOGNISED.");
-
+        document.getElementById("passwordMessage").innerText =
+            "Access denied. Perhaps there's another clue...";
     }
-
-});
+}
 
 </script>
+
+</body>
 </html>
