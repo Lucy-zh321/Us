@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Our Little World ♡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Nunito', sans-serif;
+    color: #625b79;
+    background:
+        radial-gradient(circle at 10% 10%, #fff5fa, transparent 35%),
+        radial-gradient(circle at 90% 90%, #e8eaff, transparent 40%),
+        linear-gradient(135deg, #f5eafa, #e6f0ff, #fff0f4);
+}
+
+.main {
+    width: 100%;
+    max-width: 720px;
+    padding: 30px;
+    border: 4px solid #fff;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.87);
+    box-shadow: 0 15px 45px rgba(135,115,160,0.15);
+    text-align: center;
+}
+
+.pixel {
+    font-family: 'Press Start 2P', monospace;
+    line-height: 1.8;
+}
+
+.eyebrow {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    line-height: 1.8;
+    color: #ad91c5;
+    margin-bottom: 20px;
+}
+
+h1 {
+    color: #9175b2;
+    font-size: clamp(21px, 5vw, 30px);
+    margin: 10px 0;
+}
+
+.subtitle {
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 12px auto 25px;
+    max-width: 480px;
+}
+
+.inventory {
+    background: #e9dff0;
+    border: 5px solid #cbb5df;
+    border-radius: 8px;
+    padding: 13px;
+    box-shadow: inset 0 0 0 3px #f8f1fc;
+}
+
+.inventory-heading {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #8972aa;
+    margin: 8px 0 16px;
+    line-height: 1.8;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.slot {
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    border: 3px solid #c5afd9;
+    border-radius: 5px;
+    background: linear-gradient(145deg, #fbf8ff, #e8def3);
+    box-shadow:
+        inset 3px 3px 0 rgba(255,255,255,0.9),
+        inset -3px -3px 0 rgba(180,155,205,0.2);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px;
+    transition: 0.15s;
+    color: #77658e;
+    font-family: 'Nunito', sans-serif;
+}
+
+.slot:hover {
+    transform: translateY(-3px);
+    background: #fff5fb;
+    border-color: #e6aeca;
+}
+
+.slot:focus-visible,
+.close:focus-visible,
+.continue:focus-visible {
+    outline: 3px solid #9175b2;
+    outline-offset: 3px;
+}
+
+.item-icon {
+    font-size: clamp(27px, 7vw, 43px);
+    line-height: 1.2;
+}
+
+.item-name {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.inventory-footer {
+    font-size: 12px;
+    margin-top: 15px;
+    color: #9a83b0;
+}
+
+.achievement {
+    margin-top: 24px;
+    padding: 16px;
+    border: 2px dashed #e6b8d0;
+    border-radius: 8px;
+    background: #fff5fa;
+}
+
+.achievement .icon {
+    font-size: 26px;
+}
+
+.achievement h3 {
+    color: #bd88a7;
+    font-size: 14px;
+    margin: 8px 0;
+}
+
+.achievement p {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.footer {
+    font-size: 11px;
+    margin-top: 25px;
+    color: #a897b9;
+}
+
+/* POPUP */
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    padding: 20px;
+    background: rgba(75, 61, 91, 0.48);
+    justify-content: center;
+    align-items: center;
+}
+
+.overlay.show {
+    display: flex;
+}
+
+.popup {
+    width: 100%;
+    max-width: 460px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fffaff;
+    border: 5px solid #cbb5df;
+    border-radius: 9px;
+    padding: 25px;
+    box-shadow: 0 15px 50px rgba(40,25,60,0.25);
+    text-align: center;
+    animation: appear 0.2s ease-out;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.popup-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.popup h2 {
+    color: #9175b2;
+    font-size: 21px;
+    margin: 8px 0 15px;
+}
+
+.popup p {
+    line-height: 1.8;
+    font-size: 15px;
+    white-space: pre-line;
+}
+
+.popup img {
+    display: none;
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border: 4px solid #eadcf2;
+    border-radius: 5px;
+    margin: 12px auto;
+}
+
+.close,
+.continue {
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    margin-top: 15px;
+    background: #cbb5df;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.close:hover,
+.continue:hover {
+    background: #ad91c5;
+}
+
+@media (max-width: 480px) {
+    .main {
+        padding: 20px 14px;
+    }
+
+    .slots {
+        gap: 7px;
+    }
+
+    .item-name {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="main">
+
+    <div class="eyebrow">♡ PRIVATE WORLD // PLAYER 002 ♡</div>
+
+    <h1>Our Little World</h1>
+
+    <p class="subtitle">
+        Welcome to our little collection of memories.
+        Some things are worth keeping, even if they're
+        only made of pixels.
+    </p>
+
+    <section class="inventory">
+
+        <div class="inventory-heading">
+            ♡ MEMORY INVENTORY ♡
+        </div>
+
+        <div class="slots">
+
+            <button class="slot" onclick="openMemory(0)">
+                <span class="item-icon">⛏️</span>
+                <span class="item-name">The Beginning</span>
+            </button>
+
+            <button class="slot" onclick="openMemory(1)">
+                <span class="item-icon">🌸</span>
+                <span class="item-name">Little Moments</span>
+            </button>
+
+            <button class="slot" onclick="openMemory(2)">
+                <span class="item-icon">🏡</span>
+                <span class="item-name">Our Worlds</span>
+            </button>
+
+            <button class="slot" onclick="openMemory(3)">
+                <span class="item-icon">💬</span>
+                <span class="item-name">Conversations</span>
+            </button>
+
+            <button class="slot" onclick="openMemory(4)">
+                <span class="item-icon">⭐</span>
+                <span class="item-name">Favourite Memories</span>
+            </button>
+
+            <button class="slot" onclick="openMemory(5)">
+                <span class="item-icon">💗</span>
+                <span class="item-name">Something More</span>
+            </button>
+
+        </div>
+
+        <div class="inventory-footer">
+            SELECT AN ITEM TO VIEW ITS MEMORY
+        </div>
+
+    </section>
+
+    <section class="achievement">
+        <div class="icon">🏆</div>
+        <h3>Achievement unlocked!</h3>
+        <p>
+            Found someone worth travelling the distance for.
+        </p>
+    </section>
+
+    <div class="footer">
+        MADE WITH ♡ & A LITTLE BIT OF PIXEL MAGIC
+    </div>
+
+</main>
+
+
+<!-- MEMORY POPUP -->
+
+<div class="overlay" id="overlay" onclick="closeOutside(event)">
+
+    <section class="popup" role="dialog"
+        aria-modal="true" aria-labelledby="popupTitle">
+
+        <div class="popup-icon" id="popupIcon">♡</div>
+
+        <h2 id="popupTitle">Memory title</h2>
+
+        <img id="popupImage" alt="A memory from our time together">
+
+        <p id="popupText"></p>
+
+        <button class="close" onclick="closeMemory()">
+            BACK TO INVENTORY
+        </button>
+
+    </section>
+
+</div>
+
+
+<script>
+
+// EDIT YOUR MEMORIES HERE
+
+const memories = [
+
+    {
+        icon: "⛏️",
+        title: "The Beginning",
+        text: "We started out as friends. There wasn't one big moment when everything changed. It happened gradually, through all the little conversations and time we spent together.\n\nAnd somehow, somewhere along the way, you became someone really special to me.",
+        image: ""
+    },
+
+    {
+        icon: "🌸",
+        title: "Little Moments",
+        text: "All the random little things that probably seemed ordinary at the time, but that I ended up remembering.\n\n[ADD ONE OF YOUR FUNNY OR FAVOURITE MEMORIES HERE]",
+        image: ""
+    },
+
+    {
+        icon: "🏡",
+        title: "Our Worlds",
+        text: "We spent so much time playing Minecraft together. Different worlds, adventures and probably a few questionable decisions.\n\nI think those moments deserve their own little place here.\n\n[ADD YOUR FAVOURITE MINECRAFT MEMORY HERE]",
+        image: ""
+    },
+
+    {
+        icon: "💬",
+        title: "Conversations",
+        text: "From random conversations to the ones that lasted much longer than expected.\n\n[ADD A FAVOURITE MESSAGE, INSIDE JOKE OR CONVERSATION HERE]",
+        image: ""
+    },
+
+    {
+        icon: "⭐",
+        title: "Favourite Memories",
+        text: "If I had to choose some moments to keep forever, these would definitely be among them.\n\n[ADD YOUR FAVOURITE MEMORY OR A FEW SHORT MEMORIES HERE]",
+        image: ""
+    },
+
+    {
+        icon: "💗",
+        title: "Something More",
+        text: "I don't think either of us could point to one exact moment when we stopped being just friends.\n\nIt was gradual. And I think that's what makes it special.\n\nSomewhere along the way, it became us.",
+        image: ""
+    }
+
+];
+
+function openMemory(index) {
+
+    const memory = memories[index];
+
+    document.getElementById("popupIcon").textContent =
+        memory.icon;
+
+    document.getElementById("popupTitle").textContent =
+        memory.title;
+
+    document.getElementById("popupText").textContent =
+        memory.text;
+
+    const img = document.getElementById("popupImage");
+
+    if (memory.image) {
+        img.src = memory.image;
+        img.style.display = "block";
+    } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+    }
+
+    document.getElementById("overlay").classList.add("show");
+
+}
+
+function closeMemory() {
+    document.getElementById("overlay").classList.remove("show");
+}
+
+function closeOutside(event) {
+    if (event.target.id === "overlay") {
+        closeMemory();
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeMemory();
+    }
+});
+
+</script>
+
+</body>
+</html>
